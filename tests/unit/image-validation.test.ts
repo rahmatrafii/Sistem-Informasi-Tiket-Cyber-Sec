@@ -1,6 +1,17 @@
-import {expect,it} from 'vitest';
+import {expect,it,vi} from 'vitest';
 import sharp from 'sharp';
 import {validateEvidence} from '../../src/lib/image-validation';
+it('limits Vercel uploads to 4 MiB while local uploads still allow 5 MiB',async()=>{
+  const image=await sharp({create:{width:2,height:2,channels:3,background:'white'}}).png().toBuffer();
+  const file=(size:number)=>new File([new Uint8Array(image),new Uint8Array(size-image.length)],'proof.png',{type:'image/png'});
+  try {
+    vi.stubEnv('VERCEL','1');
+    await expect(validateEvidence(file(4194305))).rejects.toThrow('4 MiB');
+    await expect(validateEvidence(file(4194304))).resolves.toMatchObject({width:2});
+    vi.stubEnv('VERCEL',undefined);
+    await expect(validateEvidence(file(5242880))).resolves.toMatchObject({width:2});
+  }finally{vi.unstubAllEnvs();}
+});
 it('fully decodes static JPEG PNG WebP and rejects misleading extensions',async()=>{
   for(const format of ['jpeg','png','webp'] as const) {
     const bytes=await sharp({create:{width:8,height:8,channels:3,background:'#009966'}}).toFormat(format).toBuffer();

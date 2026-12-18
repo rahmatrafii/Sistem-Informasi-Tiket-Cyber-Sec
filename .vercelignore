@@ -1,0 +1,11 @@
+.env*
+.test-secrets/
+.agents/
+.codex/
+.superpowers/
+.cache/
+playwright-report/
+test-results/
+docs/
+*.tsbuildinfo
+*.log

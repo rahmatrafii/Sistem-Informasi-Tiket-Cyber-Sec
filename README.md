@@ -8,6 +8,8 @@ Alur yang diuji: login tiga role, buat laporan/gambar, antrean/filter/claim/tria
 
 ## Mulai
 
+Untuk Vercel Hobby, ikuti [panduan deploy dan pengujian](docs/development/VERCEL.md). Gunakan Node 24 dan isi rahasia di pengaturan proyek Vercel.
+
 Gunakan Node 24, instal lockfile, lalu isi .env.local mengikuti .env.local.example tanpa menimpa konfigurasi yang sudah ada.
 
 ```powershell
@@ -42,7 +44,7 @@ Server development pada port yang sama perlu dihentikan sebelum npm.cmd start. B
 
 ## Stack dan lingkup
 
-Next.js 16.4.2, React 18, TypeScript, Tailwind, Supabase Auth/PostgreSQL/private Storage, Nodemailer, Sharp; Vitest dan Playwright. APP_MODE=real adalah mode yang diuji. Konfigurasi tidak lengkap menimbulkan error, bukan fallback data demo. Mode demo memori lama hanya legacy development dan belum diregresi untuk seluruh alur baru; produksi menolaknya.
+Next.js 16.4.6, React 18, TypeScript, Tailwind, Supabase Auth/PostgreSQL/private Storage, Nodemailer, Sharp, Vitest dan Playwright. APP_MODE=real adalah mode yang diuji. Konfigurasi tidak lengkap menimbulkan error, bukan fallback data demo. Mode demo memori lama hanya legacy development dan belum diregresi untuk seluruh alur baru. Produksi menolaknya.
 
 Grafik/ekspor/realtime/email pembaruan/MFA lanjutan serta fitur P1/P2 lain ditunda. Antrean/filter/metrik lengkap tersedia sejak Fase13. Batas FR/NFR/AT yang belum terpenuhi, termasuk limit Auth langsung provider, kebijakan retensi, beban, restore dan deployment, tercatat pada RELEASE-GAPS. Nomor fase menunjukkan urutan pekerjaan, bukan durasi mingguan.
 

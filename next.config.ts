@@ -9,6 +9,6 @@ const config: NextConfig = {
 };
 export default function nextConfig(phase:string) {
   validatePublicEnvironment(process.env);
-  if([PHASE_DEVELOPMENT_SERVER,PHASE_PRODUCTION_SERVER].includes(phase))validateServerEnvironment(process.env);
+  if(process.env.VERCEL==='1'||[PHASE_DEVELOPMENT_SERVER,PHASE_PRODUCTION_SERVER].includes(phase))validateServerEnvironment(process.env);
   return config;
 }

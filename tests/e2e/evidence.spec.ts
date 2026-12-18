@@ -12,11 +12,21 @@ test('initial and follow-up images are private through app and direct storage',a
  const bytes=await sharp({create:{width:320,height:180,channels:3,background:'#16a085'}}).png().toBuffer();
  await page.goto('/login');await page.getByLabel('Email',{exact:true}).fill(f.accounts.pelaporA.email);await page.getByLabel('Sandi',{exact:true}).fill(f.accounts.pelaporA.password);await page.getByRole('button',{name:'Masuk',exact:true}).click();await expect(page).toHaveURL(/lapor\/dashboard$/);
  await page.goto('/lapor/buat');await page.getByLabel('Judul laporan').fill('Dugaan phishing email akun sintetis');await page.getByLabel('Kategori insiden').selectOption('Phishing / Penipuan');await page.getByLabel('Tidak diketahui').check();await page.getByLabel('Deskripsi kejadian').fill('Data sintetis untuk demo alur inti. Tidak memuat insiden atau informasi pribadi nyata.');
- await page.getByLabel('Lampiran screenshot').setInputFiles({name:'bukti.png',mimeType:'image/png',buffer:bytes});
+ const initial=page.getByLabel('Lampiran screenshot');
+ const oversize={name:'besar.png',mimeType:'image/png',buffer:Buffer.alloc(5*1024*1024+1)};
+ await initial.setInputFiles(oversize);
+ await expect(initial).toHaveJSProperty('willValidate',true);
+ await expect(initial).toHaveAttribute('aria-invalid','true');
+ await expect(page.getByRole('alert')).toContainText('MiB');
+ await initial.setInputFiles({name:'bukti.png',mimeType:'image/png',buffer:bytes});
+ expect(await initial.evaluate((el:HTMLInputElement)=>el.checkValidity())).toBe(true);
  await page.getByRole('button',{name:'Kirim Laporan'}).click();await expect(page).toHaveURL(/lapor\/tiket\/[a-f0-9-]+$/);
  const id=page.url().split('/').at(-1)!;const number=await page.getByTestId('ticket-number').innerText();
  await expect(page.getByRole('link',{name:/Buka bukti 1/})).toBeVisible();
  const directory=evidenceDirectory('05');await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:directory+'/new-ticket.png',fullPage:true});
+ const followup=page.getByLabel('Lampiran gambar susulan');
+ await followup.setInputFiles(oversize);
+ expect(await followup.evaluate((el:HTMLInputElement)=>el.checkValidity())).toBe(false);
  // Spoofed type is rejected by server validation and does not add metadata.
  await page.getByLabel('Lampiran gambar susulan').setInputFiles({name:'palsu.png',mimeType:'image/png',buffer:Buffer.from('<svg onload=alert(1) />')});await page.getByRole('button',{name:'Unggah bukti'}).click();await expect(page.getByRole('alert').filter({hasText:'isi gambar harus sesuai'})).toBeVisible();
  await page.getByLabel('Lampiran gambar susulan').setInputFiles({name:'susulan.png',mimeType:'image/png',buffer:bytes});await page.getByRole('button',{name:'Unggah bukti'}).click();await expect(page.getByRole('status')).toContainText('Lampiran privat berhasil');await expect(page.getByRole('link',{name:/Buka bukti 2/})).toBeVisible();

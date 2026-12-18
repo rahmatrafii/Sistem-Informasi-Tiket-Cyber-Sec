@@ -18,8 +18,8 @@ yarn-debug.log*
 yarn-error.log*
 
 # local env files (JANGAN commit kredensial Supabase asli)
-.env*.local
-.env
+.env*
+!.env.local.example
 
 # vercel
 .vercel

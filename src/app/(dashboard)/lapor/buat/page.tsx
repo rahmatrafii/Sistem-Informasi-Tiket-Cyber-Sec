@@ -5,8 +5,11 @@ import {campusSettings} from '@/lib/db/incidents';
 import {categories} from '@/lib/validation';
 import {ActionForm,FieldError} from '@/components/ui/action-form';
 import {createIncidentAction} from '@/app/actions/incidents';
+import {EvidenceInput} from '@/components/evidence-input';
+import {evidenceLimitMiB} from '@/lib/image-validation';
 
 export default async function CreateTicketPage() {
+  const limit=evidenceLimitMiB();
   await requirePageActor();const campus=await campusSettings();
   return <div className="mx-auto max-w-2xl space-y-6">
     <Link href="/lapor/dashboard" className="text-link inline-flex min-h-10 items-center gap-2"><ArrowLeft aria-hidden size={16}/>Kembali ke laporan saya</Link>
@@ -31,8 +34,8 @@ export default async function CreateTicketPage() {
         <label className="block" htmlFor="description">Deskripsi kejadian (20–5.000 karakter)</label>
         <textarea className="block w-full" id="description" name="description" aria-describedby="description-error" required minLength={20} maxLength={5000} rows={6}/><FieldError name="description"/>
         <label className="block" htmlFor="evidence">Lampiran screenshot (opsional)</label>
-        <input className="block" id="evidence" name="evidence" type="file" aria-describedby="evidence-hint" accept=".jpg,.jpeg,.png,.webp"/>
-        <p id="evidence-hint" className="text-sm text-muted-foreground">Gambar statis maksimal 5 MiB / 25 megapiksel. Jika unggah gagal setelah tiket tersimpan, ulangi dengan isian dan gambar yang sama.</p>
+        <EvidenceInput limit={limit}/>
+        <p id="evidence-hint" className="text-sm text-muted-foreground">JPEG, PNG, atau WebP statis hingga {limit} MiB dan 25 megapiksel. Jika unggah gagal setelah tiket tersimpan, ulangi dengan isian dan gambar yang sama.</p>
       </ActionForm>
     </div>
   </div>;
