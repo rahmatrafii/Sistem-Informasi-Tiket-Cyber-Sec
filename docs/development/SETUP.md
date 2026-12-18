@@ -77,7 +77,9 @@ npm.cmd run build
 npm.cmd start
 ```
 
-Buka http://localhost:3000. start.bat menjalankan development, bukan produksi. Konfigurasi publik/admin, APP_URL dan SMTP wajib saat startup real; demo produksi ditolak. Build memvalidasi konfigurasi publik tanpa menghubungi SMTP/DB. check:services memeriksa koneksi terpisah. Deployment remote memerlukan TRUSTED_IP_HEADER dari proxy yang menimpa header dan menutup akses langsung (SECURITY-OPERATIONS.md).
+Buka http://localhost:3000. start.bat menjalankan development. Konfigurasi publik/admin, APP_URL dan SMTP wajib saat startup lokal dalam mode real. Build lokal memvalidasi konfigurasi publik. Jalankan check:services untuk memeriksa koneksi secara terpisah.
+
+Di [Vercel Hobby](VERCEL.md), build juga memvalidasi konfigurasi server. Domain dan header IP berasal dari platform. Untuk hosting lain, atur APP_URL dan TRUSTED_IP_HEADER dengan proxy yang menimpa header dan menutup akses langsung (SECURITY-OPERATIONS.md).
 
 ```powershell
 npm.cmd run lint

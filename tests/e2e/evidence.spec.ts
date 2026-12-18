@@ -15,9 +15,9 @@ test('initial and follow-up images are private through app and direct storage',a
  const initial=page.getByLabel('Lampiran screenshot');
  const oversize={name:'besar.png',mimeType:'image/png',buffer:Buffer.alloc(5*1024*1024+1)};
  await initial.setInputFiles(oversize);
- await expect(initial).toHaveJSProperty('willValidate',true);
+ expect(await initial.evaluate((el:HTMLInputElement)=>el.checkValidity())).toBe(false);
  await expect(initial).toHaveAttribute('aria-invalid','true');
- await expect(page.getByRole('alert')).toContainText('MiB');
+ await expect(page.getByRole('alert').filter({hasText:'Pilih gambar'})).toContainText('MiB');
  await initial.setInputFiles({name:'bukti.png',mimeType:'image/png',buffer:bytes});
  expect(await initial.evaluate((el:HTMLInputElement)=>el.checkValidity())).toBe(true);
  await page.getByRole('button',{name:'Kirim Laporan'}).click();await expect(page).toHaveURL(/lapor\/tiket\/[a-f0-9-]+$/);

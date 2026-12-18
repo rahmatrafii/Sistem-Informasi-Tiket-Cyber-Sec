@@ -11,7 +11,7 @@ describe('runtime configuration and proxy trust',()=>{
    expect(()=>validateServerEnvironment(hosted)).not.toThrow();
  });
  it('rejects localhost and missing or malformed deployment domains on Vercel',()=>{
-   for(const APP_URL of ['http://localhost:3000','https://127.0.0.1','https://portal.example/path'])
+   for(const APP_URL of ['http://localhost:3000','https://127.0.0.1','https://localhost.','https://127.0.0.2','https://[::1]','https://portal.example/path'])
      expect(()=>validateServerEnvironment({...hosted,APP_URL})).toThrow();
    for(const domain of [undefined,'portal.example/path','user@example.com'])
      expect(()=>validateServerEnvironment({...hosted,VERCEL_PROJECT_PRODUCTION_URL:domain})).toThrow();

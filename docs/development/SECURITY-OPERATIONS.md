@@ -8,7 +8,7 @@ Database menyimpan kebijakan pada csirt_private.abuse_policy: login5/900 detik, 
 
 Login aplikasi memesan slot secara atomik untuk HMAC email dan IP sebelum memanggil Auth; sukses melepaskan slot kegagalan, selesai/retry hanya sekali, gagal atau proses terputus tetap memakan slot selama jendela15 menit. Email/IP mentah tidak disimpan pada tabel budget. Catatan budget lebih dari24 jam dibersihkan ketika reservasi baru dilakukan. Akun/IP berbeda terisolasi; pengguna di IP bersama berbagi kuota IP sesuai kebijakan.
 
-Lokal tanpa TRUSTED_IP_HEADER menggunakan satu bucket local, mengabaikan x-forwarded-for yang dikirim client. Deployment remote wajib mengatur TRUSTED_IP_HEADER ke satu header berisi satu IP; proxy harus menimpa header, menormalisasi sumber dan menutup akses langsung ke origin. Header hilang/invalid/rantai ditolak; nama header saja belum membuktikan batas kepercayaan di hosting.
+Lokal tanpa TRUSTED_IP_HEADER menggunakan satu bucket local dan mengabaikan x-forwarded-for yang dikirim client. Di [Vercel](VERCEL.md) aplikasi membaca x-vercel-forwarded-for. Hosting lain wajib mengatur TRUSTED_IP_HEADER ke satu header berisi satu IP. Proxy harus menimpa header, menormalisasi sumber dan menutup akses langsung ke origin. Header hilang, invalid atau berantai ditolak. Verifikasi perilaku proxy di hosting tujuan.
 
 Kuota tiket/pesan dihitung dari row committed dalam jendela bergulir, di bawah advisory transaction lock per pengguna/operasi. Rollback tidak menghabiskan slot; retry kunci identik mengembalikan hasil sebelum INSERT sehingga tidak dihitung dua kali. Nilai waktu berasal dari server, direct write/timestamp pengguna ditolak. HTTP429 diterjemahkan menjadi pesan tunggu yang aman.
 
